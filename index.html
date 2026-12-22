@@ -126,6 +126,7 @@ s.old{color:var(--mut);font-weight:600;margin-left:6px;font-size:.65em}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .top h1,#headline,#sub,.hero .acts,.kick{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
 .kick{animation-delay:.05s}#headline{animation-delay:.12s}#sub{animation-delay:.2s}.hero .acts{animation-delay:.28s}
+.rot{display:inline-block;background:var(--heroInk);color:var(--hero);padding:0 .22em .06em;border-radius:.2em;margin-top:.06em}
 .cw.rv{opacity:0;transform:translateY(20px)}
 .cw.rv .ph img{transform:scale(1.09)}
 .cw.rv.on{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*80ms)}
@@ -471,7 +472,7 @@ function render(){
   const th=applyTheme(s.theme);$('grid').dataset.l=th.layout;
   $('name').textContent=s.name||'CazaItems';
   const tt=s.theme&&typeof s.theme==='object'?s.theme:{};
-  $('headline').textContent=(lang==='en'?tt.headEn||tt.head:tt.head)||T('Productos seleccionados','Selected products');
+  hlDraw((lang==='en'?tt.headEn||tt.head:tt.head)||'');
   $('sub').textContent=(lang==='en'?tt.subEn||tt.sub:tt.sub)||T('Toca “Comprar” en lo que te guste, pon tus datos y paga. El pago se confirma antes de la entrega.',"Tap “Buy” on what you like, enter your details and pay. Payment is confirmed before delivery.");
   const shipAny=items.some(p=>p.del==='envio'||p.del==='ambos'),pickAny=items.some(p=>p.del!=='envio');
   $('kick').innerHTML=loaded?[T(`${items.length} ${items.length===1?'producto disponible':'productos disponibles'}`,`${items.length} ${items.length===1?'item':'items'} available`),shipAny?T('Envíos a todo EE. UU.','Shipping across the US'):'',pickAny&&s.area?T('Recoge en ','Pick up in ')+s.area:'',LOC()&&pickAny?T('Delivery local','Local delivery'):''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join(''):'';
@@ -670,6 +671,13 @@ function tickDraw(){const el=$('tick'),arr=loaded&&S().marqueeOn!==false?tickPhr
   const sig=lang+'\u0001'+arr.join('\u0001');if(el.dataset.sig===sig)return;el.dataset.sig=sig;el.setAttribute('aria-label',arr.join('. '));
   const mk=(n,aria)=>`<span class="g"${aria?' aria-hidden="true"':''}>`+Array.from({length:n},(_,k)=>arr.map(t=>`<span${k?' class="rp"':''}>${esc(t)}</span>`).join('')).join('')+'</span>';
   const trk=el.firstElementChild;trk.innerHTML=mk(1);const w=trk.firstChild.scrollWidth||300,n=Math.max(1,Math.ceil(innerWidth*1.25/w));trk.innerHTML=mk(n)+mk(n,true);trk.style.setProperty('--d',Math.max(20,Math.round(w*n/45))+'s')}
+let hlT=null,hlK='';
+function hlDraw(custom){const h=$('headline'),k=lang+'|'+custom;if(h.dataset.k===k)return;h.dataset.k=k;clearInterval(hlT);
+  if(custom){h.textContent=custom;return}
+  const W=lang==='en'?['unique','useful','at a great price']:['único','útil','a buen precio'];
+  h.innerHTML=esc(T('Encuentra algo','Find something'))+' <span class="rot"></span>';const r=h.querySelector('.rot');r.textContent=W[0];h.setAttribute('aria-label',T('Encuentra algo único, útil y a buen precio','Find something unique, useful and at a great price'));r.setAttribute('aria-hidden','true');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!r.animate)return;let i=0;
+  hlT=setInterval(()=>{if(document.hidden)return;i=(i+1)%W.length;r.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-35%)'}],{duration:260,easing:'ease-in'}).onfinish=()=>{r.textContent=W[i];r.animate([{opacity:0,transform:'translateY(35%)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.7,.2,1)'})}},3000)}
 function setLang(l){lang=l;try{localStorage.setItem('vitrina-lang',l)}catch{}render()}
 function fromHash(){const m=/^#p-([\w-]+)$/.exec(location.hash||'');if(m){if(!cur||cur.id!==m[1])open(m[1],true)}else if($('dlg').open)hide('dlg')}
 
