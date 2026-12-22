@@ -218,8 +218,6 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--em)}
 #dPrice{font-family:var(--fd),sans-serif;font-size:clamp(36px,8vw,48px);font-weight:800;line-height:1}
-#dTag{color:var(--mut);font-size:14px;margin:-4px 0 8px}
-.tag{color:var(--mut);font-size:13px}
 #dTitle{font-size:22px;font-weight:700;line-height:1.2;margin:6px 0 8px}
 .pre{white-space:pre-wrap}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -271,7 +269,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       </div>
       <div class="dots" id="dDots"></div>
     </div>
-    <div><div class="chips" id="dBadges"></div><p id="dPrice" style="margin-top:8px"></p><h2 id="dTitle"></h2><p id="dTag"></p></div>
+    <div><div class="chips" id="dBadges"></div><p id="dPrice" style="margin-top:8px"></p><h2 id="dTitle"></h2></div>
     <div class="facts" id="dFacts"></div>
     <p id="dDesc" class="pre"></p>
     <div id="dVid" hidden></div>
@@ -429,16 +427,15 @@ const waNum=()=>{const d=String(S().phone||'').replace(/\D/g,'');return d.length
 const wa=text=>'https://wa.me/'+waNum()+'?text='+encodeURIComponent(text);
 const link=p=>(okUrl(S().url)?S().url:'')+'#p-'+p.id;
 const soldItems=()=>(D.sold||[]).filter(x=>x&&x.title&&typeof x.id==='string'&&x.soldAt&&Date.now()-x.soldAt<3*864e5).map(x=>({...x,status:'sold',qty:0}));
-const tagline=p=>[COND[p.cond]?.[L()],DEL[p.del]?.[L()]].filter(Boolean).join(' · ');
 const isNew=p=>p.createdAt&&Date.now()-p.createdAt<7*864e5;
 const saveList=()=>{try{localStorage.setItem('vitrina-list',JSON.stringify(list));localStorage.setItem('vitrina-qty',JSON.stringify(qt))}catch{}};
 let tt;function toast(m){const t=$('toast');(document.querySelector('dialog[open]')||document.body).append(t);t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const show=d=>{const e=$(d);if(!e.open){e.showModal?e.showModal():e.setAttribute('open','')}};
 const hide=d=>{const e=$(d);if(e.open){e.close?e.close():e.removeAttribute('open')}};
 
-function badges(p){const b=[];if(p.status==='sold')return [['',T('Vendido','Sold')]];if(p.prevPrice>p.price)b.push(['pk',T('Oferta −'+Math.round((1-p.price/p.prevPrice)*100)+'%','Sale −'+Math.round((1-p.price/p.prevPrice)*100)+'%')]);if(isNew(p))b.push(['em',T('Recién publicado','Just listed')]);if(p.qty===1)b.push(['',T('Última pieza','Last one')]);if(p.featured)b.push(['em',T('Destacado','Featured')]);return b}
+function badges(p){const b=[];if(p.status==='sold')return [['',T('Vendido','Sold')]];if(p.prevPrice>p.price)b.push(['pk',T('Oferta −'+Math.round((1-p.price/p.prevPrice)*100)+'%','Sale −'+Math.round((1-p.price/p.prevPrice)*100)+'%')]);if(isNew(p))b.push(['em',T('Recién publicado','Just listed')]);if(p.featured)b.push(['em',T('Destacado','Featured')]);return b}
 function card(p){const n=(p.photos||[]).length+(p.videos||[]).length,ph=(p.photos||[])[0];
-  return `<div class="cw"><button type="button" class="card${p.status==='sold'?' sold':''}" data-id="${esc(p.id)}"><div class="ph">${ph&&okPath(ph.thumb)?`<img src="${esc(ph.thumb)}" alt="${esc(title(p))}" loading="lazy">`:''}<span class="tl">${badges(p).map(([c,t])=>`<span class="badge ${c}">${esc(t)}</span>`).join('')}</span>${list.includes(p.id)?`<span class="inl">${T('En tu carrito','In your cart')}</span>`:''}${n>1?`<span class="cnt">${n} ${T('fotos','photos')}</span>`:''}</div><div class="in"><span class="price">${p.price!=null?esc(money(p.price)):esc(T('Pregunta','Ask'))}${p.prevPrice>p.price?`<s class="old">${esc(money(p.prevPrice))}</s>`:''}</span><span class="ttl">${esc(title(p))}</span><span class="tag">${esc(tagline(p))}</span><span class="chips">${p.qty>1?`<span class="chip">${esc(T(p.qty+' disponibles',p.qty+' available'))}</span>`:''}</span></div></button>${addBtn(p)}</div>`}
+  return `<div class="cw"><button type="button" class="card${p.status==='sold'?' sold':''}" data-id="${esc(p.id)}"><div class="ph">${ph&&okPath(ph.thumb)?`<img src="${esc(ph.thumb)}" alt="${esc(title(p))}" loading="lazy">`:''}<span class="tl">${badges(p).map(([c,t])=>`<span class="badge ${c}">${esc(t)}</span>`).join('')}</span>${list.includes(p.id)?`<span class="inl">${T('En tu carrito','In your cart')}</span>`:''}${n>1?`<span class="cnt">${n} ${T('fotos','photos')}</span>`:''}</div><div class="in"><span class="price">${p.price!=null?esc(money(p.price)):esc(T('Pregunta','Ask'))}${p.prevPrice>p.price?`<s class="old">${esc(money(p.prevPrice))}</s>`:''}</span><span class="ttl">${esc(title(p))}</span><span class="chips">${COND[p.cond]?`<span class="chip">${esc(COND[p.cond][L()])}</span>`:''}${p.qty>1?`<span class="chip">${esc(T(p.qty+' disponibles',p.qty+' available'))}</span>`:''}</span></div></button>${addBtn(p)}</div>`}
 function addBtn(p){if(p.status!=='available')return '';return `<button type="button" class="addb" data-add="${esc(p.id)}">${esc(T('Comprar','Buy'))}</button>`}
 function opts(sel,arr,v){sel.innerHTML=arr.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');sel.value=v}
 function render(){
@@ -502,7 +499,7 @@ function fill(p){
   $('dDots').innerHTML=n>1?Array.from({length:n},(_,i)=>`<i class="${i===0?'on':''}"></i>`).join(''):'';
   $('dBadges').innerHTML=badges(p).map(([c,t])=>`<span class="badge ${c}">${esc(t)}</span>`).join('');
   $('dPrice').innerHTML=(p.price!=null?esc(money(p.price)):esc(T('Pregunta el precio','Ask for price')))+(p.prevPrice>p.price?`<s class="old">${esc(money(p.prevPrice))}</s>`:'');
-  $('dTitle').textContent=title(p);$('dTag').textContent=tagline(p);
+  $('dTitle').textContent=title(p);
   const f=[[T('Condición','Condition'),COND[p.cond]?.[L()]],[T('Entrega','Delivery'),DEL[p.del]?.[L()]],[T('Categoría','Category'),CAT[p.cat]?.[L()]],[T('Disponibles','Available'),p.qty>1?String(p.qty):''],[T('Zona','Area'),S().area]].filter(x=>x[1]);
   showVid(p);
   $('dFacts').innerHTML=f.map(([k,v])=>`<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
