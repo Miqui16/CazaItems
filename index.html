@@ -7,7 +7,7 @@
 <meta name="application-name" content="CazaItems">
 <meta name="apple-mobile-web-app-title" content="CazaItems">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1f7a73">
+<meta name="theme-color" content="#7a1240">
 <meta name="description" content="CazaItems: productos seleccionados a buen precio. Mira las fotos y compra fácil. / Selected products at good prices. Easy ordering.">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
@@ -45,7 +45,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:0;padding:0 18px;font-weight:800;text-decoration:none;text-align:center;background:var(--ink);color:var(--bg)}
 .btn.wa{background:#000;color:#fff}.btn.line{background:none;border:1.5px solid var(--line);color:var(--ink)}.btn.pk{background:var(--pk);color:#000}.btn.wh{background:#fff;color:#000}
 .chip{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--mut);font-weight:600}
-.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#000;color:#fff}.badge.pk{background:var(--pk);color:#000}.badge.em{background:var(--hero);color:var(--heroInk)}
+.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#000;color:#fff}.badge.pk{background:var(--gold,var(--pk));color:#000}.badge.em{background:var(--hero);color:var(--heroInk)}
 s.old{color:var(--mut);font-weight:600;margin-left:6px;font-size:.65em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -388,6 +388,7 @@ const THEMES={
  medianoche:{n:'Medianoche',bg:'#0d1024',ink:'#eef0ff',dbg:'#0d1024',dink:'#eef0ff',hero:'#4d6bff',sup:'#ffd1ec',acc:'#ff7ac6',f:'moderna'},
  mercado:{n:'Mercado',bg:'#ffffff',ink:'#111111',dbg:'#14120a',dink:'#fff8d6',hero:'#ffd400',sup:'#ffe0e3',acc:'#e63946',f:'fuerte'},
  lavanda:{n:'Lavanda',bg:'#faf8ff',ink:'#1b1530',dbg:'#120e22',dink:'#efeaff',hero:'#b9a6ff',sup:'#d4f7ec',acc:'#13a37f',f:'amigable'},
+ vino:{n:'Vino',bg:'#fffaf6',ink:'#2b1018',dbg:'#1c0b12',dink:'#fbece4',hero:'#7a1240',sup:'#f5e3d0',acc:'#7a1240',gold:'#d9b25f',f:'amigable'},
  clasico:{n:'Blanco y negro',bg:'#ffffff',ink:'#000000',dbg:'#0b0b0b',dink:'#f2f2f2',hero:'#111111',dhero:'#f2f2f2',sup:'#f0f0f0',acc:'#e10600',f:'elegante'}};
 const FONTS={moderna:['Moderna','Schibsted Grotesk','Schibsted Grotesk','Schibsted+Grotesk:wght@400;600;700;800'],
  fuerte:['Fuerte','Archivo Black','Archivo','Archivo+Black&family=Archivo:wght@400;600;700;800'],
@@ -401,7 +402,7 @@ function lum(h){const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;
 const onInk=h=>{const L=lum(h);return (L+.05)/.05>=1.05/(L+.05)?'#000000':'#ffffff'};
 function themeVars(t){t=t&&typeof t==='object'?t:{};const P=THEMES[t.preset]||THEMES.esmeralda,F=FONTS[t.font]||FONTS[P.f],S=SHAPES[t.shape]||SHAPES.redondo;
   const hero=okHex(t.color)?t.color:P.hero,dhero=okHex(t.color)?t.color:(P.dhero||P.hero);
-  return {'--bgL':P.bg,'--inkL':P.ink,'--bgD':P.dbg,'--inkD':P.dink,'--heroL':hero,'--heroD':dhero,'--heroInkL':onInk(hero),'--heroInkD':onInk(dhero),'--sup':P.sup,'--acc':P.acc,'--accInk':onInk(P.acc),'--r':S[1]+'px','--fd':`'${F[1]}'`,'--fb':`'${F[2]}'`,font:F[3],layout:LAYOUTS[t.layout]?t.layout:'cuadricula'}}
+  return {'--bgL':P.bg,'--inkL':P.ink,'--bgD':P.dbg,'--inkD':P.dink,'--heroL':hero,'--heroD':dhero,'--heroInkL':onInk(hero),'--heroInkD':onInk(dhero),'--sup':P.sup,'--gold':P.gold||'','--acc':P.acc,'--accInk':onInk(P.acc),'--r':S[1]+'px','--fd':`'${F[1]}'`,'--fb':`'${F[2]}'`,font:F[3],layout:LAYOUTS[t.layout]?t.layout:'cuadricula'}}
 function applyTheme(t,root){const v=themeVars(t),r=root||document.documentElement;for(const k in v)if(k.startsWith('--'))r.style.setProperty(k,v[k]);
   if(!root){let l=document.getElementById('themeFont');if(!l){l=document.createElement('link');l.id='themeFont';l.rel='stylesheet';document.head.append(l)}const u='https://fonts.googleapis.com/css2?family='+v.font+'&display=swap';if(l.href!==u)l.href=u}
   return v}
