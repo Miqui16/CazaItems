@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="CazaItems">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#b9a6ff">
-<meta name="description" content="CazaItems: productos seleccionados a buen precio. Mira las fotos y pide por WhatsApp. / Selected products at good prices. Order on WhatsApp.">
+<meta name="description" content="CazaItems: productos seleccionados a buen precio. Mira las fotos y compra fácil. / Selected products at good prices. Easy ordering.">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="icon" type="image/png" sizes="256x256" href="icons/favicon-256.png">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CazaItems">
 <meta property="og:title" content="CazaItems">
-<meta property="og:description" content="Productos seleccionados a buen precio. Mira las fotos y pide por WhatsApp.">
+<meta property="og:description" content="Productos seleccionados a buen precio. Mira las fotos y compra fácil.">
 <meta property="og:url" content="https://miqui16.github.io/CazaItems/">
 <meta property="og:image" content="https://miqui16.github.io/CazaItems/icons/og.png">
 <meta property="og:image:type" content="image/png">
@@ -27,7 +27,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CazaItems">
-<meta name="twitter:description" content="Productos seleccionados a buen precio. Mira las fotos y pide por WhatsApp.">
+<meta name="twitter:description" content="Productos seleccionados a buen precio. Mira las fotos y compra fácil.">
 <meta name="twitter:image" content="https://miqui16.github.io/CazaItems/icons/og.png">
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="Vitrina pública de una tienda pequeña de productos seleccionados a buen precio. Los compradores buscan y filtran productos, ven fotos con zoom, videos, precios, rebajas y forma de entrega en español o inglés, arman una lista de varios productos, hacen ofertas, calculan el envío con su código postal y escriben al vendedor por WhatsApp. Parecida a un catálogo de tienda en línea o a un catálogo de WhatsApp Business, con una portada grande de color con fotos de los productos y un estilo (colores, letra, forma de las tarjetas) que el vendedor elige.">
@@ -90,6 +90,7 @@ s.old{color:var(--mut);font-weight:600;margin-left:6px;font-size:.65em}
 .ctxt{font-size:14px;overflow-wrap:anywhere}
 </style>
 <p class="demo" id="demo" hidden data-es="Vista de prueba: el botón de WhatsApp todavía no tiene el número del vendedor." data-en="Preview: the WhatsApp button does not have the seller's number yet."></p>
+<div class="tick" id="tick" role="group" hidden><div class="trk"></div></div>
 <div class="band">
 <header class="wrap">
   <div class="top">
@@ -103,7 +104,7 @@ s.old{color:var(--mut);font-weight:600;margin-left:6px;font-size:.65em}
     <div>
       <div class="kick" id="kick"></div>
       <h2 id="headline">Productos seleccionados</h2>
-      <p id="sub">Toca “Comprar” en lo que te guste, pon tus datos y paga. Tu pedido me llega por WhatsApp ya escrito; el pago se confirma antes de la entrega.</p>
+      <p id="sub">Toca “Comprar” en lo que te guste, pon tus datos y paga. El pago se confirma antes de la entrega.</p>
       <div class="acts">
         <a class="btn wa" id="seeTop" href="#count"><span data-es="Ver productos" data-en="See products">Ver productos</span></a>
         <a class="btn wh" id="notify" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span id="notifyT"></span></a>
@@ -114,6 +115,26 @@ s.old{color:var(--mut);font-weight:600;margin-left:6px;font-size:.65em}
   </section>
 </header>
 </div>
+<style>
+.tick{background:var(--sup);color:#000;overflow:hidden;white-space:nowrap;font-weight:700;font-size:15px;cursor:pointer;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.tick .trk{display:inline-flex;width:max-content;animation:tk var(--d,40s) linear infinite}
+.tick:hover .trk,.tick.pz .trk{animation-play-state:paused}
+.tick .g{display:inline-flex;flex:none}
+.tick .g>span{display:inline-flex;align-items:center;padding:10px 0}
+.tick .g>span::after{content:"\2726";margin:0 22px;opacity:.5;font-size:.8em}
+@keyframes tk{to{transform:translateX(-50%)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.top h1,#headline,#sub,.hero .acts,.kick{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+.kick{animation-delay:.05s}#headline{animation-delay:.12s}#sub{animation-delay:.2s}.hero .acts{animation-delay:.28s}
+.cw.rv{opacity:0;transform:translateY(20px)}
+.cw.rv .ph img{transform:scale(1.09)}
+.cw.rv.on{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*80ms)}
+.cw.rv.on .ph img{transform:scale(1);transition:transform 1.2s ease-out;transition-delay:calc(var(--i,0)*80ms)}
+.card:active{transform:scale(.985)}
+.card:active .ph img,.tile:active img{transform:scale(1.07)}
+.cw .addb{transition:transform .15s,filter .15s}.cw .addb:active{transform:scale(.97);filter:brightness(.92)}
+@media(prefers-reduced-motion:reduce){.tick{-webkit-mask-image:none;mask-image:none;cursor:default}.tick .trk{width:auto;display:flex;flex-wrap:wrap;justify-content:center}.tick .g{flex:0 1 auto;max-width:100%;flex-wrap:wrap;justify-content:center;white-space:normal}.tick .g>span:nth-child(n+2){display:none}.tick .g>span::after{display:none}.tick .g>span{text-align:center;padding:9px 16px!important}.tick .g[aria-hidden],.tick .rp{display:none}.tick .g>span{padding:8px 0}}
+</style>
 
 <style>
 .tools[hidden]{display:none}
@@ -451,7 +472,7 @@ function render(){
   $('name').textContent=s.name||'CazaItems';
   const tt=s.theme&&typeof s.theme==='object'?s.theme:{};
   $('headline').textContent=(lang==='en'?tt.headEn||tt.head:tt.head)||T('Productos seleccionados','Selected products');
-  $('sub').textContent=(lang==='en'?tt.subEn||tt.sub:tt.sub)||T('Toca “Comprar” en lo que te guste, pon tus datos y paga. Tu pedido me llega por WhatsApp ya escrito; el pago se confirma antes de la entrega.',"Tap “Buy” on what you like, enter your details and pay. Your order reaches me on WhatsApp already written; payment is confirmed before delivery.");
+  $('sub').textContent=(lang==='en'?tt.subEn||tt.sub:tt.sub)||T('Toca “Comprar” en lo que te guste, pon tus datos y paga. El pago se confirma antes de la entrega.',"Tap “Buy” on what you like, enter your details and pay. Payment is confirmed before delivery.");
   const shipAny=items.some(p=>p.del==='envio'||p.del==='ambos'),pickAny=items.some(p=>p.del!=='envio');
   $('kick').innerHTML=loaded?[T(`${items.length} ${items.length===1?'producto disponible':'productos disponibles'}`,`${items.length} ${items.length===1?'item':'items'} available`),shipAny?T('Envíos a todo EE. UU.','Shipping across the US'):'',pickAny&&s.area?T('Recoge en ','Pick up in ')+s.area:'',LOC()&&pickAny?T('Delivery local','Local delivery'):''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join(''):'';
   const top=[...items].filter(p=>(p.photos||[]).some(x=>okPath(x.src))).sort((a,b)=>(b.featured?1:0)-(a.featured?1:0)||(a.status==='reserved'?1:0)-(b.status==='reserved'?1:0)||(b.createdAt||0)-(a.createdAt||0)).slice(0,3);
@@ -491,6 +512,7 @@ function render(){
   $('upd').textContent=upd;
   if(loaded)list=list.filter(id=>items.some(p=>p.id===id&&p.status!=='reserved'));
   $('listBar').hidden=!list.length;{const c=cartCalc();const k=c.all.reduce((t,p)=>t+qOf(p),0);$('listBarT').textContent=T(`Ver carrito (${k})`,`View cart (${k})`);$('cartN').textContent=k||'';$('dCartN').textContent=k||''}
+  tickDraw();reveal();
   if(cur)fill(cur);if($('dlgList').open)drawList();
 }
 function fill(p){
@@ -630,6 +652,24 @@ function drawList(){const c=cartCalc(),its=c.its,all=c.all,s=S();
   const ent=cdel==='pick'?T('Recoger en persona','Pick up in person'):lc?T(`Delivery local a mi ZIP ${c.z||'_____'}`,`Local delivery to my ZIP ${c.z||'_____'}`):sh?CARN()+' · '+(showShip?T(`Envío a mi ZIP ${c.z}`,`Shipping to my ZIP ${c.z}`):T(`Envío a mi ZIP ${c.z||'_____'}, ¿cuánto sale?`,`Shipping to my ZIP ${c.z||'_____'}, how much is it?`)):'';
   const msg=T('Hola, quiero comprar esto:','Hi, I want to buy this:')+'\n'+lines+'\n'+T('Subtotal: ','Subtotal: ')+money(c.sub)+(cd>0?'\n'+T('Cupón: ','Coupon: ')+ccp+' (-'+money(cd)+')':'')+(ent?'\n'+T('Entrega: ','Delivery: ')+ent:'')+(showShip?'\n'+T('Envío aprox.: ','Shipping approx.: ')+money(c.est):'')+(showLoc?'\n'+T('Recargo delivery: ','Delivery fee: ')+(c.fee?money(c.fee):T('Gratis','Free')):'')+(tx>0?'\n'+T('Impuesto','Sales tax')+' ('+TX.rate+'%): '+money(tx):'')+(!sh?'\n'+T('Total: ','Total: ')+money(tot):'')+(showShip?'\n'+T('Total aprox.: ','Approx. total: ')+money(tot):'')+(pk?'\n'+T('Pago: ','Payment: ')+PAY[pk][L()]+(pk!=='efectivo'&&pk!=='link'&&payAmt>0?' ('+money(payAmt)+')':''):'')+(nm&&!sh&&!lc?'\n'+T('Nombre: ','Name: ')+nm+($('cPhone').value.trim()?'\n'+T('Tel: ','Phone: ')+$('cPhone').value.trim():''):'')+(nt?'\n'+T('Notas: ','Notes: ')+nt:'')+'\n'+T('El pago se confirma antes de la entrega, de que recoja el pedido o de que se envíe.','Payment is confirmed before delivery, pickup or shipping.')+(lc?'\n\n'+T('Dirección de entrega:','Delivery address:')+'\n'+nm+'\n'+$('cStreet').value.trim()+($('cApt').value.trim()?', '+$('cApt').value.trim():'')+'\nZIP '+c.z+($('cPhone').value.trim()?'\n'+T('Tel: ','Phone: ')+$('cPhone').value.trim():'')+'\n'+($('cOk').checked?T('✔ Confirmo que mi dirección está correcta.','✔ I confirm my address is correct.'):''):'')+(sh?'\n\n'+T('Dirección de envío:','Shipping address:')+'\n'+nm+'\n'+$('cStreet').value.trim()+($('cApt').value.trim()?', '+$('cApt').value.trim():'')+'\n'+$('cCity').value.trim()+', '+$('cState').value+' '+c.z+($('cPhone').value.trim()?'\n'+T('Tel: ','Phone: ')+$('cPhone').value.trim():'')+'\n'+($('cOk').checked?T('✔ Confirmo que mi dirección está correcta y entiendo que la tienda no se responsabiliza por pérdidas ni demoras causadas por una dirección equivocada.','✔ I confirm my address is correct and I understand the shop is not responsible for losses or delays caused by a wrong address.'):''):'');
   {const k=its.reduce((t,p)=>t+qOf(p),0);const qs=sh&&!showShip;$('lSend').textContent=T(`Enviar mi pedido (${k}) · ${money(tot)}${qs?' + envío por cotizar':''}`,`Send my order (${k}) · ${money(tot)}${qs?' + shipping TBD':''}`)}$('lSend').href=wa(msg);if(zbad){$('lSend').href='#';$('lSend').textContent=T('Cambia la entrega o el ZIP para continuar','Change delivery or ZIP to continue')}}
+const seen=new Set();let io=null;
+function reveal(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!io)io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;io.unobserve(c);c.style.setProperty('--i',k++);c.classList.add('on');const b=c.querySelector('.card');if(b)seen.add(b.dataset.id);setTimeout(()=>c.classList.remove('rv','on'),1500+k*80)})},{threshold:0,rootMargin:'0px 0px -8% 0px'});
+  $('grid').querySelectorAll('.cw').forEach(c=>{const b=c.querySelector('.card');if(!b||seen.has(b.dataset.id)||c.classList.contains('rv'))return;c.classList.add('rv');io.observe(c)})}
+function tickPhrases(){const s=S(),items=D.items||[],out=[],pair=x=>{const a=String(x).split('|').map(v=>v.trim());return lang==='en'&&a[1]?a[1]:a[0]};
+  const cp=CPS().find(c=>c&&c.c&&(!c.u||todayS()<=c.u));
+  if(cp){const v=cp.t==='d'?money(cp.v):(+cp.v)+' %';out.push(T(`Cupón ${cp.c}: ${v} de descuento`+(cp.m>0?` desde ${money(cp.m)}`:'')+(cp.u?` · hasta el ${fmtD(cp.u)}`:''),`Coupon ${cp.c}: ${v} off`+(cp.m>0?` over ${money(cp.m)}`:'')+(cp.u?` · until ${fmtD(cp.u)}`:'')))}
+  const cu=(Array.isArray(s.marquee)?s.marquee:[]).filter(x=>typeof x==='string'&&x.trim());
+  if(cu.length)cu.slice(0,6).forEach(x=>out.push(pair(x)));
+  else{if(items.some(p=>p.del==='envio'||p.del==='ambos'))out.push(T('Envíos a todo EE. UU. con USPS','Shipping across the US with USPS'));
+    if((Array.isArray(s.pay)?s.pay:[]).includes('zelle'))out.push(T('Paga por Zelle · el pago se confirma antes de entregar','Pay with Zelle · payment is confirmed before delivery'));
+    if(LOC()&&items.some(p=>p.del!=='envio'))out.push(T('Delivery local en zonas cercanas','Local delivery to nearby areas'));
+    out.push(T('Toca “Comprar” y tu pedido queda listo en un paso','Tap “Buy” and your order is ready in one step'))}
+  return out.filter(Boolean)}
+function tickDraw(){const el=$('tick'),arr=loaded&&S().marqueeOn!==false?tickPhrases():[];el.hidden=!arr.length;if(!arr.length){el.dataset.sig='';return}
+  const sig=lang+'\u0001'+arr.join('\u0001');if(el.dataset.sig===sig)return;el.dataset.sig=sig;el.setAttribute('aria-label',arr.join('. '));
+  const mk=(n,aria)=>`<span class="g"${aria?' aria-hidden="true"':''}>`+Array.from({length:n},(_,k)=>arr.map(t=>`<span${k?' class="rp"':''}>${esc(t)}</span>`).join('')).join('')+'</span>';
+  const trk=el.firstElementChild;trk.innerHTML=mk(1);const w=trk.firstChild.scrollWidth||300,n=Math.max(1,Math.ceil(innerWidth*1.25/w));trk.innerHTML=mk(n)+mk(n,true);trk.style.setProperty('--d',Math.max(20,Math.round(w*n/45))+'s')}
 function setLang(l){lang=l;try{localStorage.setItem('vitrina-lang',l)}catch{}render()}
 function fromHash(){const m=/^#p-([\w-]+)$/.exec(location.hash||'');if(m){if(!cur||cur.id!==m[1])open(m[1],true)}else if($('dlg').open)hide('dlg')}
 
@@ -673,6 +713,7 @@ $('cZip').addEventListener('input',()=>{try{localStorage.setItem('vitrina-zip',$
 $('cPayAmtCopy').addEventListener('click',async()=>{const v=$('cPayAmtCopy').dataset.a||'';if(!v)return;try{await navigator.clipboard.writeText(v);toast(T('Monto copiado.','Amount copied.'))}catch{toast(T('Mantén presionado el monto para copiarlo.','Press and hold the amount to copy it.'))}});
 $('cPayCopy').addEventListener('click',async()=>{const v=(S().payInfo||'').trim();if(!v)return;try{await navigator.clipboard.writeText(v);toast(T('Datos de pago copiados.','Payment details copied.'))}catch{toast(T('Mantén presionado el texto para copiarlo.','Press and hold the text to copy it.'))}});
 $('revs').addEventListener('click',e=>{const im=e.target.closest('img');if(im){$('zImg').src=im.dataset.full||im.src;$('zImg').alt=im.alt;$('zoom').classList.remove('big');show('zoom')}});
+$('tick').addEventListener('click',()=>$('tick').classList.toggle('pz'));
 addEventListener('hashchange',fromHash);
 addEventListener('claude:export',e=>e.detail.setRows('#grid',(D.items||[]).map(p=>({'Producto':p.title,'Precio':p.price!=null?money(p.price):'','Condición':COND[p.cond]?.[0]||'','Entrega':DEL[p.del]?.[0]||'','Estado':p.status==='reserved'?'Apartado':'Disponible','Descripción':p.descEs||''}))));
 render();
