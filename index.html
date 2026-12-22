@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="rich">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,9 +33,10 @@
 <meta name="claude:search" content="Vitrina pública de una tienda pequeña de productos seleccionados a buen precio. Los compradores buscan y filtran productos, ven fotos con zoom, videos, precios, rebajas y forma de entrega en español o inglés, arman una lista de varios productos, hacen ofertas, calculan el envío con su código postal y escriben al vendedor por WhatsApp. Parecida a un catálogo de tienda en línea o a un catálogo de WhatsApp Business, con una portada grande de color con fotos de los productos y un estilo (colores, letra, forma de las tarjetas) que el vendedor elige.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="themeFont" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link id="themeFont" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>try{const c=JSON.parse(localStorage.getItem('vitrina-th')||'null');if(c&&c.v){for(const k in c.v)document.documentElement.style.setProperty(k,c.v[k]);document.documentElement.classList.toggle('rich',!!c.rich)}}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bgL:#ffffff;--inkL:#0a0a0a;--bgD:#04140d;--inkD:#e8f5ee;--heroL:#00a86b;--heroD:#00a86b;--heroInkL:#000;--heroInkD:#000;--sup:#ffd6e0;--acc:#e0336f;--accInk:#fff;--r:22px;--fd:'Schibsted Grotesk';--fb:'Schibsted Grotesk';--bg:light-dark(var(--bgL),var(--bgD));--ink:light-dark(var(--inkL),var(--inkD));--hero:light-dark(var(--heroL),var(--heroD));--heroInk:light-dark(var(--heroInkL),var(--heroInkD));--mut:color-mix(in srgb,var(--ink) 64%,var(--bg));--line:color-mix(in srgb,var(--ink) 14%,var(--bg));--card:color-mix(in srgb,var(--ink) 2%,var(--bg));--soft:color-mix(in srgb,var(--ink) 6%,var(--bg));--em:var(--hero);--pk:var(--sup)}
+:root{color-scheme:light dark;--bgL:#fffaf6;--inkL:#2b1018;--bgD:#1c0b12;--inkD:#fbece4;--heroL:#7a1240;--heroD:#7a1240;--heroInkL:#fff;--heroInkD:#fff;--sup:#f5e3d0;--acc:#7a1240;--accInk:#fff;--gold:#d9b25f;--r:12px;--fd:'Nunito';--fb:'Nunito';--bg:light-dark(var(--bgL),var(--bgD));--ink:light-dark(var(--inkL),var(--inkD));--hero:light-dark(var(--heroL),var(--heroD));--heroInk:light-dark(var(--heroInkL),var(--heroInkD));--mut:color-mix(in srgb,var(--ink) 64%,var(--bg));--line:color-mix(in srgb,var(--ink) 14%,var(--bg));--card:color-mix(in srgb,var(--ink) 2%,var(--bg));--soft:color-mix(in srgb,var(--ink) 6%,var(--bg));--em:var(--hero);--pk:var(--sup)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb),system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
@@ -423,7 +424,7 @@ function themeVars(t){t=t&&typeof t==='object'?t:{};const P=THEMES[t.preset]||TH
   const hero=okHex(t.color)?t.color:P.hero,dhero=okHex(t.color)?t.color:(P.dhero||P.hero);
   return {'--bgL':P.bg,'--inkL':P.ink,'--bgD':P.dbg,'--inkD':P.dink,'--heroL':hero,'--heroD':dhero,'--heroInkL':onInk(hero),'--heroInkD':onInk(dhero),'--sup':P.sup,'--gold':P.gold||'','--acc':P.acc,'--accInk':onInk(P.acc),'--r':S[1]+'px','--fd':`'${F[1]}'`,'--fb':`'${F[2]}'`,font:F[3],layout:LAYOUTS[t.layout]?t.layout:'cuadricula'}}
 function applyTheme(t,root){const v=themeVars(t),r=root||document.documentElement;if(!root)r.classList.toggle('rich',!!v['--gold']);for(const k in v)if(k.startsWith('--'))r.style.setProperty(k,v[k]);
-  if(!root){let l=document.getElementById('themeFont');if(!l){l=document.createElement('link');l.id='themeFont';l.rel='stylesheet';document.head.append(l)}const u='https://fonts.googleapis.com/css2?family='+v.font+'&display=swap';if(l.href!==u)l.href=u}
+  if(!root){try{const o={};for(const k in v)if(k.startsWith('--'))o[k]=v[k];localStorage.setItem('vitrina-th',JSON.stringify({v:o,rich:!!v['--gold']}))}catch(e){}let l=document.getElementById('themeFont');if(!l){l=document.createElement('link');l.id='themeFont';l.rel='stylesheet';document.head.append(l)}const u='https://fonts.googleapis.com/css2?family='+v.font+'&display=swap';if(l.href!==u)l.href=u}
   return v}
 
 const COND={nuevo:['Nuevo','New'],como_nuevo:['Usado, como nuevo','Used, like new'],bueno:['Usado, buen estado','Used, good condition'],detalles:['Usado, con detalles','Used, shows some wear']};
@@ -489,7 +490,7 @@ function render(){
   document.querySelectorAll('[data-es]').forEach(e=>{const t=e.dataset[lang];if(e.tagName==='INPUT')e.placeholder=t;else e.textContent=t});
   const s=S(),items=D.items||[];
   $('demo').hidden=!loaded||!!waNum();
-  const th=applyTheme(s.theme);$('grid').dataset.l=th.layout;
+  const th=loaded?applyTheme(s.theme):{layout:'grande'};$('grid').dataset.l=th.layout;
   $('name').textContent=s.name||'CazaItems';
   const tt=s.theme&&typeof s.theme==='object'?s.theme:{};
   hlDraw((lang==='en'?tt.headEn||tt.head:tt.head)||'');
