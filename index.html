@@ -116,6 +116,7 @@ s.old{color:var(--mut);font-weight:600;margin-left:6px;font-size:.65em}
 </div>
 
 <style>
+.tools[hidden]{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 14px}
 #q{flex:1 1 220px;font-family:inherit;min-height:48px;border:1.5px solid var(--line);border-radius:999px;padding:0 18px;background:var(--card);font-size:16px}
 .tools select{min-height:48px;border:1.5px solid var(--line);border-radius:999px;padding:0 14px;background:var(--card);font-size:15px;font-weight:600}
@@ -471,6 +472,7 @@ function render(){
   const pr=p=>p.price==null?Infinity:p.price;
   sh.sort({feat:(a,b)=>(b.featured?1:0)-(a.featured?1:0)||(a.status==='reserved'?1:0)-(b.status==='reserved'?1:0)||(b.createdAt||0)-(a.createdAt||0),pasc:(a,b)=>pr(a)-pr(b),pdesc:(a,b)=>(b.price??-1)-(a.price??-1)}[fsort]);
   $('count').textContent=loaded?T(`Disponibles (${sh.length})`,`Available (${sh.length})`):'…';
+  {const tl=document.querySelector('.tools');if(tl)tl.hidden=loaded&&items.filter(x=>x.status!=='sold').length<=6&&!$('q').value}
   if(loaded)$('grid').innerHTML=(sh.length?'':`<p class="mut">${items.length?T('Nada coincide con tu búsqueda.','Nothing matches your search.'):T('No hay productos disponibles ahora mismo.','Nothing available right now.')}</p>`)+sh.map(card).join('')+soldL.map(card).join('');
   const pays=(Array.isArray(s.pay)?s.pay:[]).filter(k=>PAY[k]);
   $('pays').innerHTML=pays.map(k=>`<span>${esc(PAY[k][L()])}</span>`).join('');$('payNone').hidden=!(!s.payInfo&&!okUrl(s.payLink)&&(!pays.length||pays.some(k=>k!=='efectivo')));$('payInfoBox').hidden=!s.payInfo;$('payInfo').textContent=s.payInfo||'';
