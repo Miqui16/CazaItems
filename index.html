@@ -241,7 +241,7 @@ footer{margin:40px auto 0;padding:20px 16px 110px;border-top:1px solid var(--lin
   <div class="info">
     <div><h4 data-es="1. Toca “Comprar”" data-en="1. Tap “Buy”">1. Toca “Comprar”</h4><p data-es="Pon tu nombre, tu teléfono y tu dirección o ZIP. Ves tu total con envío e impuesto ya calculados, pagas el monto exacto y tocas “Enviar mi pedido”: se abre WhatsApp con todo ya escrito." data-en="Enter your name, phone and address or ZIP. You see your total with shipping and tax already calculated, pay the exact amount and tap “Send my order”: WhatsApp opens with everything already written.">Pon tu nombre, tu teléfono y tu dirección o ZIP. Ves tu total con envío e impuesto ya calculados, pagas el monto exacto y tocas “Enviar mi pedido”: se abre WhatsApp con todo ya escrito.</p><p class="sm" id="step1More"></p></div>
     <div id="payBox"><h4 data-es="2. Realiza tu pago" data-en="2. Make your payment">2. Realiza tu pago</h4><p class="sm" data-es="En cuanto confirmamos tu pago, coordinamos la entrega, la recogida o el envío de tu pedido. Elige el método que prefieras:" data-en="As soon as we confirm your payment, we arrange delivery, pickup or shipping of your order. Pick the method you prefer:">En cuanto confirmamos tu pago, coordinamos la entrega, la recogida o el envío de tu pedido. Elige el método que prefieras:</p><div class="pays" id="pays"></div><a class="btn line" id="payLink" href="https://example.com" target="_blank" rel="noopener" hidden><span data-es="Abrir link de pago" data-en="Open payment link">Abrir link de pago</span></a><div id="payInfoBox" hidden style="display:grid;gap:8px"><p id="payInfo" class="pre" style="font-weight:700"></p><button type="button" class="btn line" id="payCopy"><span data-es="Copiar datos de pago" data-en="Copy payment details">Copiar datos de pago</span></button></div><p class="sm mut" id="payNone" data-es="Los datos para pagar te los mando por WhatsApp." data-en="I will send you the payment details on WhatsApp.">Los datos para pagar te los mando por WhatsApp.</p></div>
-    <div><h4 data-es="3. Recibe tu pedido" data-en="3. Get your order">3. Recibe tu pedido</h4><p id="where"></p><p id="hours" class="sm"></p><p id="rules" class="sm mut"></p></div>
+    <div><h4 data-es="3. Recibe tu pedido" data-en="3. Get your order">3. Recibe tu pedido</h4><p id="where"></p><p id="hours" class="sm"></p><p id="cutTxt" class="sm" hidden></p><p id="rules" class="sm mut"></p></div>
     <div class="about" id="aboutBox" hidden><h4 data-es="Sobre mí" data-en="About me">Sobre mí</h4><p id="about"></p></div>
   </div>
 </section>
@@ -367,7 +367,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
           <input id="cZip" inputmode="numeric" maxlength="10" placeholder="ZIP" autocomplete="postal-code">
           <p id="cEst" aria-live="polite"></p>
           <p class="stop" id="cStop" role="alert" hidden></p>
-          <p class="sm mut" id="cLocNote" hidden></p>
+          <p class="sm mut" id="cLocNote" hidden></p><p class="sm" id="cCut" hidden></p>
         </div>
         <div id="cCouBox" style="display:grid;gap:8px" hidden>
           <p class="sm" style="font-weight:700;margin:0" id="cCouDL"></p>
@@ -548,7 +548,7 @@ function render(){
   $('where').textContent=(s.area?T('Zona: ','Area: ')+s.area+'. ':'')+(dels.includes('envio')||dels.includes('ambos')?T('Algunos productos se pueden enviar.','Some items can be shipped.'):T('Se recoge en persona.','Local pickup.'));
   {const co=COU();if(co&&items.some(p=>p.del!=='envio')){const fs=Object.values(co.fee).map(Number),a=Math.min(...fs),b=Math.max(...fs),ns=Object.keys(co.fee).map(k=>COUN[k]).filter(Boolean),lst=ns.length>1?ns.slice(0,-1).join(', ')+T(' y ',' and ')+ns.slice(-1):ns[0];$('where').textContent+=' '+T(`También entregamos a domicilio en ${lst} con mensajero (${a===b?money(a):money(a)+' a '+money(b)} según la zona). Tú eliges el día y la franja.`,`We also deliver to your door in ${lst} by courier (${a===b?money(a):money(a)+' to '+money(b)} depending on the zone). You choose the day and time window.`)}}
   {const lo=LOC();if(lo&&lo.zones.length){const fs=lo.zones.map(z=>z.fee),a=Math.min(...fs),b=Math.max(...fs);$('where').textContent+=' '+T(`Delivery local en ${lo.zones.length===1?'1 código postal':lo.zones.length+' códigos postales'} cercanos (${a===b?money(a):money(a)+' a '+money(b)} según la zona${lo.free>0?', gratis desde '+money(lo.free):''}).`,`Local delivery to ${lo.zones.length===1?'1 nearby ZIP code':lo.zones.length+' nearby ZIP codes'} (${a===b?money(a):money(a)+' to '+money(b)} depending on the zone${lo.free>0?', free over '+money(lo.free):''}).`)}}
-  $('hours').textContent=s.hours?T('Horario: ','Hours: ')+s.hours:'';$('rules').textContent=s.rules||'';
+  $('hours').textContent=s.hours?T('Horario: ','Hours: ')+s.hours:'';{const ct=$('cutTxt'),t=cutText();ct.hidden=!t;ct.textContent=t}$('rules').textContent=s.rules||'';
   $('aboutBox').hidden=!s.about;$('about').textContent=s.about||'';
   {const rvOn=s.showReviews===true;$('revCta').parentElement.hidden=!rvOn;const rv=rvOn?(Array.isArray(s.reviews)?s.reviews:[]).filter(r=>r&&r.text&&r.stars>=1&&r.stars<=5):[];$('revSec').hidden=!rv.length;
    $('revs').innerHTML=rv.map(r=>`<figure class="rev">${r.photo&&okPath(r.photo.thumb)?`<img src="${esc(r.photo.thumb)}" data-full="${esc(okPath(r.photo.src)?r.photo.src:r.photo.thumb)}" alt="${esc(T('Foto de un cliente','Customer photo'))}" loading="lazy">`:''}<span class="stars" role="img" aria-label="${r.stars} ${esc(T('de 5 estrellas','out of 5 stars'))}">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span><p>${esc(r.text)}</p><figcaption class="sm mut"><b>${esc(r.name||T('Cliente','Customer'))}</b>${r.prod?' · '+esc(r.prod):''}</figcaption></figure>`).join('');
@@ -678,6 +678,7 @@ function drawList(){const c=cartCalc(),its=c.its,all=c.all,s=S();
   const sh=cdel==='ship',lc=cdel==='loc',allShip=its.every(p=>p.ship);const zbad=(lc&&c.z.length===5&&c.fee==null)||(sh&&c.z.length===5&&c.err==='zip'),blk=(sh||lc)&&(c.z.length!==5||zbad);
   $('cZipBox').hidden=!(sh||lc);$('cZipL').textContent=lc?T('Tu código postal (ZIP) para el delivery','Your ZIP code for delivery'):T('Tu código postal (ZIP) para calcular el envío','Your ZIP code to estimate shipping');
   const cou=lc&&c.zn&&c.zn.cou?c.zn.cou:'';
+  {const cc=$('cCut'),ctx=sh?cutText():'';cc.hidden=!ctx;cc.textContent=ctx}
   {const ln=LOC(),cf=COU(),nt=$('cLocNote'),tx=lc&&ln?(cou&&cf?(cf.note||''):ln.note):'';nt.hidden=!tx;nt.textContent=tx||''}
   {const cb=$('cCouBox');cb.hidden=!cou||zbad;if(cou){const ds=couDays(COU());if(ccd&&!ds.includes(ccd))ccd='';
     $('cCouDL').textContent=T('Día de entrega *','Delivery day *');$('cCouSL').textContent=T('Franja de horario *','Time window *');
@@ -749,6 +750,8 @@ function activeCp(){return CPS().find(c=>c&&c.c&&(!c.u||todayS()<=c.u))||null}
 function cpDraw(){const b=$('cpPill'),c=loaded&&S().couponPill!==false?activeCp():null;b.hidden=!c;if(!c)return;const v=c.t==='d'?money(c.v):(+c.v)+' %';
   b.innerHTML=`<span class="cv">${esc(v+' OFF')}</span><span class="cc">${esc(c.c)}</span>`;b.dataset.c=c.c;b.setAttribute('aria-label',T(`Cupón ${c.c}: ${v} de descuento. Toca para copiarlo y aplicarlo.`,`Coupon ${c.c}: ${v} off. Tap to copy and apply it.`))}
 function srchOpen(on){const h=$('hsb');h.hidden=!on;if(on){$('hq').value=q;$('hq').focus()}else if(q){q='';$('hq').value='';$('q').value='';render()}}
+function cutText(){const c=S().cutoff;if(!c||c.on===false||!(c.h>=1&&c.h<=23))return '';const h=c.h,es=(h%12||12)+(h<12?' a. m.':' p. m.'),en=(h%12||12)+(h<12?' AM':' PM');
+  return T(`Envíos: los pedidos con el pago confirmado antes de las ${es} salen el mismo día hábil; después de esa hora, el siguiente día hábil. Fines de semana y feriados, el siguiente día hábil.`,`Shipping: orders with payment confirmed before ${en} ship the same business day; after that, the next business day. Weekends and holidays ship the next business day.`)}
 function setLang(l){lang=l;try{localStorage.setItem('vitrina-lang',l)}catch{}render()}
 function fromHash(){const m=/^#p-([\w-]+)$/.exec(location.hash||'');if(m){if(!cur||cur.id!==m[1])open(m[1],true)}else if($('dlg').open)hide('dlg')}
 
