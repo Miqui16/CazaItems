@@ -642,7 +642,7 @@ const todayS=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMont
 const fmtD=u=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(u||'');return m?m[3]+'/'+m[2]+'/'+m[1]:u};
 function cpCheck(code,sub){const c=CPS().find(x=>x.c===code);
   if(!c)return {err:T('Ese cupón no es válido. Revisa que esté bien escrito.','That coupon is not valid. Check that it is typed correctly.')};
-  if(c.u&&todayS()>c.u)return {err:T(`Ese cupón venció el ${fmtD(c.u)}.`,`That coupon expired on ${fmtD(c.u)}.`)};
+  if(c.u&&todayS()>c.u)return {err:T(`Este cupón terminó el ${fmtD(c.u)}. Pregúntame por el cupón nuevo 😊`,`This coupon ended on ${fmtD(c.u)}. Ask me about the new one 😊`)};
   if(c.m>0&&sub<c.m)return {err:T(`Este cupón necesita una compra mínima de ${money(c.m)}. Tu carrito suma ${money(sub)}.`,`This coupon needs a minimum purchase of ${money(c.m)}. Your cart totals ${money(sub)}.`)};
   const d=c.t==='d'?c.v:sub*c.v/100;return {c,d:Math.round(Math.min(Math.max(d,0),sub)*100)/100}}
 let lMiss='';
@@ -691,7 +691,7 @@ function drawList(){const c=cartCalc(),its=c.its,all=c.all,s=S();
   $('cPhoneL').textContent=T('Tu teléfono *','Your phone *');
   $('cNameL').textContent=T('Tu nombre completo *','Your full name *');$('cNoteL').textContent=T('Algo que quieras decirme (opcional)','Anything you want to tell me (optional)');
   const cr=ccp?cpCheck(ccp,c.sub):null,cd=cr&&!cr.err&&cr.d>0?cr.d:0,subD=Math.round((c.sub-cd)*100)/100;
-  {const has=CPS().length>0,box=$('cCpBox');box.hidden=!has;if(has){$('cCpL').textContent=T('¿Tienes un cupón?','Do you have a coupon?');$('cCpB').textContent=T('Aplicar','Apply');if(document.activeElement!==$('cCp'))$('cCp').value=ccp;const m=$('cCpM');m.hidden=!ccp;if(ccp&&cr){if(cr.err){m.textContent=cr.err;m.style.color='#b00020'}else{m.textContent=T(`Cupón ${ccp} aplicado: -${money(cd)}`,`Coupon ${ccp} applied: -${money(cd)}`);m.style.color=''}}}}
+  {const has=CPS().length>0,box=$('cCpBox');box.hidden=!has;if(has){$('cCpL').textContent=T('¿Tienes un cupón?','Do you have a coupon?');$('cCpB').textContent=T('Aplicar','Apply');if(document.activeElement!==$('cCp'))$('cCp').value=ccp;const m=$('cCpM');m.hidden=!ccp;if(ccp&&cr){if(cr.err){m.textContent=cr.err;m.style.color='#b00020'}else{m.textContent=T(`Cupón ${ccp} aplicado: -${money(cd)}`,`Coupon ${ccp} applied: -${money(cd)}`)+(cr.c.u?T(` · Válido hasta el ${fmtD(cr.c.u)}`,` · Valid until ${fmtD(cr.c.u)}`):'');m.style.color=''}}}}
   const showShip=sh&&c.est!=null,showLoc=lc&&c.fee!=null,tot0=subD+(showShip?c.est:0)+(showLoc?c.fee:0);
   const TX=TAXC();let tx=null;
   if(TX){if(cdel==='pick')tx=tcalc(subD,TX);else if(lc){if(showLoc)tx=tcalc(subD+c.fee,TX)}else if(sh&&c.z.length===5){if(zipNY(c.z)||TX.out){if(showShip)tx=tcalc(subD+c.est,TX)}else tx=0}}
