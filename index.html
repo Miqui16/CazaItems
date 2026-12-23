@@ -648,7 +648,7 @@ function cartCalc(){const all=cartP(),its=all.filter(p=>!off[p.id]),n=its.length
 function buyNow(id){const p=(D.items||[]).find(x=>x.id===id&&x.status==='available');if(!p)return;if(!list.includes(id))list.push(id);for(const x of cartP())off[x.id]=x.id!==id;saveList();render();openCart()}
 function openCart(){try{if(!$('cZip').value)$('cZip').value=localStorage.getItem('vitrina-zip')||''}catch{}drawList();show('dlgList')}
 const CPS=()=>Array.isArray(S().coupons)?S().coupons:[];
-let ccp='';try{ccp=(localStorage.getItem('vitrina-cp')||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20)}catch{}
+let ccp='';try{ccp=(sessionStorage.getItem('vitrina-cp')||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20)}catch{}
 const cpN=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20);
 const todayS=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const fmtD=u=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(u||'');return m?m[3]+'/'+m[2]+'/'+m[1]:u};
@@ -783,7 +783,7 @@ $('lBody').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(
   if(e.target.closest('#cPick')){cdel='pick';drawList()}else if(e.target.closest('#cLoc')){cdel='loc';drawList()}else if(e.target.closest('#cShip')){cdel='ship';drawList()}});
 ['cName','cNote','cPay','cStreet','cApt','cCity','cPhone','cState','cOk'].forEach(k=>{$(k).addEventListener('input',drawList);$(k).addEventListener('change',drawList)});
 $('lSend').addEventListener('click',e=>{if(!lMiss)return;e.preventDefault();const el=$(lMiss),lb=$(lMiss+'L');toast(!$('cStop').hidden?$('cStop').textContent:lMiss==='cOk'?T('Por favor marca la casilla para confirmar tu dirección.','Please tick the box to confirm your address.'):T('Por favor completa: ','Please fill in: ')+(lb?lb.textContent.replace(/ ?\*$/,''):''));if(el.scrollIntoView)el.scrollIntoView({block:'center'});if(el.focus)el.focus()});$('cCouS').addEventListener('change',()=>{ccs=$('cCouS').value;drawList()});$('cPay').addEventListener('change',drawList);
-function cpSet(){ccp=cpN($('cCp').value);try{localStorage.setItem('vitrina-cp',ccp)}catch{}drawList()}
+function cpSet(){ccp=cpN($('cCp').value);try{sessionStorage.setItem('vitrina-cp',ccp)}catch{}drawList()}
 $('cCpB').addEventListener('click',cpSet);$('cCp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cpSet()}});
 $('cZip').addEventListener('input',()=>{try{localStorage.setItem('vitrina-zip',$('cZip').value.replace(/[^0-9-]/g,'').slice(0,10))}catch{}render();drawList()});
 $('cPayAmtCopy').addEventListener('click',async()=>{const v=$('cPayAmtCopy').dataset.a||'';if(!v)return;try{await navigator.clipboard.writeText(v);toast(T('Monto copiado.','Amount copied.'))}catch{toast(T('Mantén presionado el monto para copiarlo.','Press and hold the amount to copy it.'))}});
@@ -794,7 +794,7 @@ $('srchTop').addEventListener('click',()=>srchOpen($('hsb').hidden));
 $('hqx').addEventListener('click',()=>srchOpen(false));
 $('hq').addEventListener('keydown',e=>{if(e.key==='Escape')srchOpen(false);else if(e.key==='Enter')e.target.blur()});
 $('hq').addEventListener('input',e=>{const first=!q;q=e.target.value.trim();$('q').value=e.target.value;render();if(first&&q)$('count').scrollIntoView({behavior:'smooth',block:'start'})});
-$('cpPill').addEventListener('click',async e=>{const c=e.currentTarget.dataset.c;if(!c)return;ccp=cpN(c);try{localStorage.setItem('vitrina-cp',ccp)}catch{}let ok=true;try{await navigator.clipboard.writeText(c)}catch{ok=false}toast(ok?T(`Cupón ${c} copiado y listo en tu carrito.`,`Coupon ${c} copied and ready in your cart.`):T(`Cupón ${c} listo en tu carrito.`,`Coupon ${c} ready in your cart.`))});
+$('cpPill').addEventListener('click',async e=>{const c=e.currentTarget.dataset.c;if(!c)return;ccp=cpN(c);try{sessionStorage.setItem('vitrina-cp',ccp)}catch{}let ok=true;try{await navigator.clipboard.writeText(c)}catch{ok=false}toast(ok?T(`Cupón ${c} copiado y listo en tu carrito.`,`Coupon ${c} copied and ready in your cart.`):T(`Cupón ${c} listo en tu carrito.`,`Coupon ${c} ready in your cart.`))});
 addEventListener('hashchange',fromHash);
 addEventListener('claude:export',e=>e.detail.setRows('#grid',(D.items||[]).map(p=>({'Producto':p.title,'Precio':p.price!=null?money(p.price):'','Condición':COND[p.cond]?.[0]||'','Entrega':DEL[p.del]?.[0]||'','Estado':p.status==='reserved'?'Apartado':'Disponible','Descripción':p.descEs||''}))));
 render();
