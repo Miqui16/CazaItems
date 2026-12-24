@@ -64,13 +64,9 @@ html{scroll-padding-top:var(--stkh,0px)}
 .tick{font-size:14px}
 @media(max-width:640px){
 .tick{font-size:13px;line-height:1.15}.tick .g>span{padding:5px 0}
-.bar .top{flex-wrap:nowrap;gap:6px;padding:7px 0}
-.bar .brand{flex:1 1 0;min-width:0}
-.bar .brand svg{height:42px}
-.bar #shareTop{display:none}
-.bar .cartI{width:38px;height:38px}.bar .cpill .cc{display:none}.bar .cpill .cw{display:none}.bar .cpill .ci{display:inline}.bar .lang button[aria-pressed=true]{display:none}.bar .lang{padding:2px}.bar .lang button{min-height:34px;padding:0 10px;font-size:13px}.bar .cpill .cv{font-size:13px}.bar .cpill{margin:0}
-.bar .cpill{height:38px;flex:none;min-width:56px;max-width:none;padding:0 9px}
-
+.bar .top{padding:6px 0;gap:8px}
+.bar .brand svg{height:60px}
+.bar .hsb{margin:0 0 6px}
 }
 </style>
 <style>
@@ -181,7 +177,7 @@ html{scroll-padding-top:var(--stkh,0px)}
 .hrow{display:flex;margin:-4px 0 4px}
 .cpill{position:relative;overflow:hidden;flex:1 1 0;min-width:64px;max-width:150px;height:44px;margin:0 2px;padding:0 12px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;border-radius:8px;background:linear-gradient(135deg,#f6dc96,#d9b25f);color:#3a0a1f;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(0,0,0,.28));-webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
 .cpill::before{content:"";position:absolute;inset:3px 8px;border:1.5px dashed rgba(58,10,31,.5);border-radius:5px;pointer-events:none}
-.cpill .ci{display:none}.cpill .cv{font-size:15px;font-weight:900;white-space:nowrap}
+.cpill .cv{font-size:15px;font-weight:900;white-space:nowrap}
 .cpill .cc{font-size:9.5px;font-weight:800;letter-spacing:.07em;white-space:nowrap}
 .cpill::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
 #cpPill:not([hidden])~#shareTop{margin-left:0}
@@ -780,7 +776,7 @@ function hlDraw(custom){const h=$('headline'),k=lang+'|'+custom;if(h.dataset.k==
 function activeCp(){return VIG()[0]||null}
 const cpV=c=>c.t==='d'?money(c.v):(+c.v)+'%';
 function cpDraw(){const b=$('cpPill'),L=loaded&&S().couponPill!==false?VIG():[],c=L[0];b.hidden=!c;if(!c)return;
-  b.innerHTML=L.length>1?`<span class="cv"><span class="ci">🎟 </span>${L.length}<span class="cw"> ${esc(T('cupones','coupons'))}</span></span><span class="cc">${esc(T('TOCA PARA VER','TAP TO SEE'))}</span>`:`<span class="cv">${esc(cpV(c)+' OFF')}</span><span class="cc">${esc(c.c)}</span>`;
+  b.innerHTML=L.length>1?`<span class="cv">${esc(T(L.length+' cupones',L.length+' coupons'))}</span><span class="cc">${esc(T('TOCA PARA VER','TAP TO SEE'))}</span>`:`<span class="cv">${esc(cpV(c)+' OFF')}</span><span class="cc">${esc(c.c)}</span>`;
   b.setAttribute('aria-label',T('Ver cupones disponibles','See available coupons'))}
 function cpUse(code){ccp=cpN(code);try{sessionStorage.setItem('vitrina-cp',ccp)}catch{}hide('dlgCp');drawList();toast(T(`Cupón ${code} listo en tu carrito.`,`Coupon ${code} ready in your cart.`))}
 function cpOpen(){const L=VIG();if(!L.length)return;$('cpHT').textContent=T('Tus cupones','Your coupons');$('cpHS').textContent=T('Elige el que quieras usar. Un cupón por pedido.','Pick the one you want to use. One coupon per order.');
