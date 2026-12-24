@@ -354,6 +354,11 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="df bar"><button type="button" class="ic" id="dCartI" aria-label="Carrito / Cart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span class="bdg" id="dCartN"></span></button><button type="button" class="btn line" id="dList"></button><button type="button" class="btn buy" id="dBuy"></button></div>
 </dialog>
 
+<dialog id="dlgCp" aria-labelledby="cpHT">
+  <div class="dh"><h2 id="cpHT"></h2><button type="button" class="ic" id="cpX" aria-label="Cerrar / Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody"><p class="sm" id="cpHS" style="color:var(--mut)"></p><div id="cpItems" style="display:grid;gap:10px"></div></div>
+</dialog>
+
 <dialog id="dlgList" aria-labelledby="lT">
   <div class="dh"><h2 id="lT"></h2><button type="button" class="ic" id="lX" aria-label="Cerrar / Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dbody" id="lBody">
@@ -405,7 +410,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
         <p class="warn" id="cWarn"></p>
         <label class="sa"><input type="checkbox" class="ck" id="cOk"><span id="cOkT"></span></label>
       </div>
-      <div class="offer" id="cCpBox" hidden style="display:grid;gap:8px"><label class="sm" for="cCp" style="font-weight:700" id="cCpL"></label><div class="row2" style="align-items:center"><input id="cCp" autocomplete="off" autocapitalize="characters" maxlength="20"><button type="button" class="btn line" id="cCpB"></button></div><p class="sm" id="cCpM" hidden></p></div>
+      <div class="offer" id="cCpBox" hidden style="display:grid;gap:8px"><label class="sm" for="cCp" style="font-weight:700" id="cCpL"></label><div class="row2" style="align-items:center"><input id="cCp" autocomplete="off" autocapitalize="characters" maxlength="20"><button type="button" class="btn line" id="cCpB"></button></div><p class="sm" id="cCpM" hidden></p><button type="button" class="btn line" id="cCpAll" hidden style="min-height:42px"></button></div>
       <div class="offer" id="lSum" style="gap:6px"></div>
     </div>
   </div>
@@ -650,13 +655,16 @@ function cartCalc(){const all=cartP(),its=all.filter(p=>!off[p.id]),n=its.length
 function buyNow(id){const p=(D.items||[]).find(x=>x.id===id&&x.status==='available');if(!p)return;if(!list.includes(id))list.push(id);for(const x of cartP())off[x.id]=x.id!==id;saveList();render();openCart()}
 function openCart(){try{if(!$('cZip').value)$('cZip').value=localStorage.getItem('vitrina-zip')||''}catch{}drawList();show('dlgList')}
 const CPS=()=>Array.isArray(S().coupons)?S().coupons:[];
+const cpOk=c=>!!(c&&c.c&&!c.x&&(!c.u||todayS()<=c.u));
+const VIG=()=>CPS().filter(cpOk);
 let ccp='';try{ccp=(sessionStorage.getItem('vitrina-cp')||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20)}catch{}
 const cpN=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20);
 const todayS=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const fmtD=u=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(u||'');return m?(lang==='en'?m[2]+'/'+m[3]+'/'+m[1]:m[3]+'/'+m[2]+'/'+m[1]):u};
 function cpCheck(code,sub){const c=CPS().find(x=>x.c===code);
-  if(!c)return {err:T('Ese cupón no es válido. Revisa que esté bien escrito.','That coupon is not valid. Check that it is typed correctly.')};
-  if(c.u&&todayS()>c.u)return {err:T(`Este cupón terminó el ${fmtD(c.u)}. Pregúntanos por el cupón nuevo 😊`,`This coupon ended on ${fmtD(c.u)}. Ask us about the new one 😊`)};
+  if(!c)return {err:T('Código no válido. Revisa que esté bien escrito.','Invalid code. Check that it is typed correctly.')};
+  if(c.x)return {err:T('Este cupón ya fue usado. ¡Gracias por aprovecharlo! 😊','This coupon has already been used. Thanks for taking advantage of it! 😊')};
+  if(c.u&&todayS()>c.u)return {err:T(`Este cupón ya venció (terminó el ${fmtD(c.u)}). Mira los cupones vigentes 😊`,`This coupon has expired (it ended on ${fmtD(c.u)}). Check the current coupons 😊`)};
   if(c.m>0&&sub<c.m)return {err:T(`Este cupón necesita una compra mínima de ${money(c.m)}. Tu carrito suma ${money(sub)}.`,`This coupon needs a minimum purchase of ${money(c.m)}. Your cart totals ${money(sub)}.`)};
   const d=c.t==='d'?c.v:sub*c.v/100;return {c,d:Math.round(Math.min(Math.max(d,0),sub)*100)/100}}
 let lMiss='';
@@ -703,7 +711,7 @@ function drawList(){const c=cartCalc(),its=c.its,all=c.all,s=S();
   $('cPhoneL').textContent=T('Tu teléfono *','Your phone *');
   $('cNameL').textContent=T('Tu nombre completo *','Your full name *');$('cNoteL').textContent=T('Algo que quieras decirnos (opcional)','Anything you want to tell us (optional)');
   const cr=ccp?cpCheck(ccp,c.sub):null,cd=cr&&!cr.err&&cr.d>0?cr.d:0,subD=Math.round((c.sub-cd)*100)/100;
-  {const has=CPS().length>0,box=$('cCpBox');box.hidden=!has;if(has){$('cCpL').textContent=T('¿Tienes un cupón?','Do you have a coupon?');$('cCpB').textContent=T('Aplicar','Apply');if(document.activeElement!==$('cCp'))$('cCp').value=ccp;const m=$('cCpM');m.hidden=!ccp;if(ccp&&cr){if(cr.err){m.textContent=cr.err;m.style.color='#b00020'}else{m.textContent=T(`Cupón ${ccp} aplicado: -${money(cd)}`,`Coupon ${ccp} applied: -${money(cd)}`)+(cr.c.u?T(` · Válido hasta el ${fmtD(cr.c.u)}`,` · Valid until ${fmtD(cr.c.u)}`):'');m.style.color=''}}}}
+  {const has=CPS().length>0,box=$('cCpBox');box.hidden=!has;if(has){$('cCpL').textContent=T('¿Tienes un cupón?','Do you have a coupon?');$('cCpB').textContent=T('Aplicar','Apply');{const a=$('cCpAll'),n=VIG().length;a.hidden=!n;a.textContent=T('Ver cupones disponibles','See available coupons')}if(document.activeElement!==$('cCp'))$('cCp').value=ccp;const m=$('cCpM');m.hidden=!ccp;if(ccp&&cr){if(cr.err){m.textContent=cr.err;m.style.color='#b00020'}else{m.textContent=T(`Cupón ${ccp} aplicado: -${money(cd)}`,`Coupon ${ccp} applied: -${money(cd)}`)+(cr.c.u?T(` · Válido hasta el ${fmtD(cr.c.u)}`,` · Valid until ${fmtD(cr.c.u)}`):'');m.style.color=''}}}}
   const showShip=sh&&c.est!=null,showLoc=lc&&c.fee!=null,tot0=subD+(showShip?c.est:0)+(showLoc?c.fee:0);
   const TX=TAXC();let tx=null;
   if(TX){if(cdel==='pick')tx=tcalc(subD,TX);else if(lc){if(showLoc)tx=tcalc(subD+c.fee,TX)}else if(sh&&c.z.length===5){if(zipNY(c.z)||TX.out){if(showShip)tx=tcalc(subD+c.est,TX)}else tx=0}}
@@ -721,7 +729,7 @@ function reveal(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-r
   if(!io)io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;io.unobserve(c);c.style.setProperty('--i',k++);c.classList.add('on');const b=c.querySelector('.card');if(b)seen.add(b.dataset.id);setTimeout(()=>c.classList.remove('rv','on'),1500+k*80)})},{threshold:0,rootMargin:'0px 0px -8% 0px'});
   $('grid').querySelectorAll('.cw').forEach(c=>{const b=c.querySelector('.card');if(!b||seen.has(b.dataset.id)||c.classList.contains('rv'))return;c.classList.add('rv');io.observe(c)})}
 function tickPhrases(){const s=S(),items=D.items||[],out=[],pair=x=>{const a=String(x).split('|').map(v=>v.trim());return lang==='en'&&a[1]?a[1]:a[0]};
-  const cp=CPS().find(c=>c&&c.c&&(!c.u||todayS()<=c.u));
+  const cp=VIG()[0];
   if(cp){const v=cp.t==='d'?money(cp.v):(+cp.v)+'%';out.push(T(`Cupón ${cp.c}: ${v} de descuento`+(cp.m>0?` desde ${money(cp.m)}`:'')+(cp.u?` · hasta el ${fmtD(cp.u)}`:''),`Coupon ${cp.c}: ${v} off`+(cp.m>0?` over ${money(cp.m)}`:'')+(cp.u?` · until ${fmtD(cp.u)}`:'')))}
   const cu=(Array.isArray(s.marquee)?s.marquee:[]).filter(x=>typeof x==='string'&&x.trim());
   if(cu.length)cu.slice(0,6).forEach(x=>out.push(pair(x)));
@@ -741,9 +749,14 @@ function hlDraw(custom){const h=$('headline'),k=lang+'|'+custom;if(h.dataset.k==
   h.innerHTML=esc(T('Encuentra algo','Find something'))+' <span class="rot"></span>';const r=h.querySelector('.rot');r.textContent=W[0];h.setAttribute('aria-label',T('Encuentra algo único, útil y a buen precio','Find something unique, useful and at a great price'));r.setAttribute('aria-hidden','true');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!r.animate)return;let i=0;
   hlT=setInterval(()=>{if(document.hidden)return;i=(i+1)%W.length;r.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-35%)'}],{duration:260,easing:'ease-in'}).onfinish=()=>{r.textContent=W[i];r.animate([{opacity:0,transform:'translateY(35%)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.7,.2,1)'})}},3000)}
-function activeCp(){return CPS().find(c=>c&&c.c&&(!c.u||todayS()<=c.u))||null}
-function cpDraw(){const b=$('cpPill'),c=loaded&&S().couponPill!==false?activeCp():null;b.hidden=!c;if(!c)return;const v=c.t==='d'?money(c.v):(+c.v)+'%';
-  b.innerHTML=`<span class="cv">${esc(v+' OFF')}</span><span class="cc">${esc(c.c)}</span>`;b.dataset.c=c.c;b.setAttribute('aria-label',T(`Cupón ${c.c}: ${v} de descuento. Toca para copiarlo y aplicarlo.`,`Coupon ${c.c}: ${v} off. Tap to copy and apply it.`))}
+function activeCp(){return VIG()[0]||null}
+const cpV=c=>c.t==='d'?money(c.v):(+c.v)+'%';
+function cpDraw(){const b=$('cpPill'),L=loaded&&S().couponPill!==false?VIG():[],c=L[0];b.hidden=!c;if(!c)return;
+  b.innerHTML=L.length>1?`<span class="cv">${esc(T(L.length+' cupones',L.length+' coupons'))}</span><span class="cc">${esc(T('TOCA PARA VER','TAP TO SEE'))}</span>`:`<span class="cv">${esc(cpV(c)+' OFF')}</span><span class="cc">${esc(c.c)}</span>`;
+  b.setAttribute('aria-label',T('Ver cupones disponibles','See available coupons'))}
+function cpUse(code){ccp=cpN(code);try{sessionStorage.setItem('vitrina-cp',ccp)}catch{}hide('dlgCp');drawList();toast(T(`Cupón ${code} listo en tu carrito.`,`Coupon ${code} ready in your cart.`))}
+function cpOpen(){const L=VIG();if(!L.length)return;$('cpHT').textContent=T('Tus cupones','Your coupons');$('cpHS').textContent=T('Elige el que quieras usar. Un cupón por pedido.','Pick the one you want to use. One coupon per order.');
+  $('cpItems').innerHTML=L.map(c=>`<div class="offer" style="gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:20px;letter-spacing:.04em">${esc(c.c)}</b><b style="color:var(--acc)">${esc(T(cpV(c)+' de descuento',cpV(c)+' off'))}</b></div><p class="sm" style="color:var(--mut)">${esc([c.m>0?T('Compra mínima '+money(c.m),'Minimum purchase '+money(c.m)):T('Sin compra mínima','No minimum purchase'),c.u?T('Válido hasta el '+fmtD(c.u),'Valid until '+fmtD(c.u)):T('Sin fecha límite','No end date'),c.o?T('Un solo uso','Single use'):''].filter(Boolean).join(' · '))}</p><button type="button" class="btn buy" data-cpu="${esc(c.c)}">${esc(ccp===c.c?T('Cupón en tu carrito ✓','Coupon in your cart ✓'):T('Usar este cupón','Use this coupon'))}</button></div>`).join('');show('dlgCp')}
 function srchOpen(on){const h=$('hsb');h.hidden=!on;if(on){$('hq').value=q;$('hq').focus()}else if(q){q='';$('hq').value='';$('q').value='';render()}}
 function cutText(){const c=S().cutoff;if(c&&c.on===false)return '';
   return T('Despachamos en 1 a 2 días hábiles después de confirmar tu pago, y te avisamos cuando salga, con un link para seguirlo. Fines de semana y feriados no cuentan.','We ship within 1 to 2 business days after your payment is confirmed, and we let you know when it goes out, with a link to track it. Weekends and holidays don\'t count.')}
@@ -798,7 +811,8 @@ const goRes=()=>{$('hq').blur();$('count').scrollIntoView({behavior:'smooth',blo
 $('hqGo').addEventListener('click',goRes);
 $('hq').addEventListener('keydown',e=>{if(e.key==='Escape')srchOpen(false);else if(e.key==='Enter'){e.preventDefault();goRes()}});
 $('hq').addEventListener('input',e=>{q=e.target.value.trim();$('q').value=e.target.value;render()});
-$('cpPill').addEventListener('click',async e=>{const c=e.currentTarget.dataset.c;if(!c)return;ccp=cpN(c);try{sessionStorage.setItem('vitrina-cp',ccp)}catch{}let ok=true;try{await navigator.clipboard.writeText(c)}catch{ok=false}toast(ok?T(`Cupón ${c} copiado y listo en tu carrito.`,`Coupon ${c} copied and ready in your cart.`):T(`Cupón ${c} listo en tu carrito.`,`Coupon ${c} ready in your cart.`))});
+$('cpPill').addEventListener('click',cpOpen);$('cpX').addEventListener('click',()=>hide('dlgCp'));$('cCpAll').addEventListener('click',cpOpen);
+$('cpItems').addEventListener('click',e=>{const b=e.target.closest('button[data-cpu]');if(b)cpUse(b.dataset.cpu)});
 addEventListener('hashchange',fromHash);
 addEventListener('claude:export',e=>e.detail.setRows('#grid',(D.items||[]).map(p=>({'Producto':p.title,'Precio':p.price!=null?money(p.price):'','Condición':COND[p.cond]?.[0]||'','Entrega':DEL[p.del]?.[0]||'','Estado':p.status==='reserved'?'Apartado':'Disponible','Descripción':p.descEs||''}))));
 render();
