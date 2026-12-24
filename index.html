@@ -661,12 +661,14 @@ let ccp='';try{ccp=(sessionStorage.getItem('vitrina-cp')||'').toUpperCase().repl
 const cpN=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20);
 const todayS=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const fmtD=u=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(u||'');return m?(lang==='en'?m[2]+'/'+m[3]+'/'+m[1]:m[3]+'/'+m[2]+'/'+m[1]):u};
-function cpCheck(code,sub){const c=CPS().find(x=>x.c===code);
+function cpCheck(code,sub,ctx){ctx=ctx||{};const c=CPS().find(x=>x.c===code);
   if(!c)return {err:T('Código no válido. Revisa que esté bien escrito.','Invalid code. Check that it is typed correctly.')};
   if(c.x)return {err:T('Este cupón ya fue usado. ¡Gracias por aprovecharlo! 😊','This coupon has already been used. Thanks for taking advantage of it! 😊')};
   if(c.u&&todayS()>c.u)return {err:T(`Este cupón ya venció (terminó el ${fmtD(c.u)}). Mira los cupones vigentes 😊`,`This coupon has expired (it ended on ${fmtD(c.u)}). Check the current coupons 😊`)};
   if(c.m>0&&sub<c.m)return {err:T(`Este cupón necesita una compra mínima de ${money(c.m)}. Tu carrito suma ${money(sub)}.`,`This coupon needs a minimum purchase of ${money(c.m)}. Your cart totals ${money(sub)}.`)};
-  const d=c.t==='d'?c.v:sub*c.v/100;return {c,d:Math.round(Math.min(Math.max(d,0),sub)*100)/100}}
+  if(c.k==='qty2'&&(ctx.units||0)<2)return {err:T('Este cupón aplica al llevar 2 o más productos. Agrega otro a tu carrito 😊','This coupon applies when you take 2 or more items. Add another to your cart 😊')};
+  if(c.k==='pick'&&!ctx.pick)return {err:T('Este cupón aplica cuando recoges tu pedido. Elige “Recoger” 😊','This coupon applies when you pick up your order. Choose “Pick up” 😊')};
+  let d=c.t==='d'?c.v:sub*c.v/100;if(c.a>0)d=Math.min(d,c.a);return {c,d:Math.round(Math.min(Math.max(d,0),sub)*100)/100}}
 let lMiss='';
 const STS='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR'.split(' ');
 function drawList(){const c=cartCalc(),its=c.its,all=c.all,s=S();
@@ -710,7 +712,7 @@ function drawList(){const c=cartCalc(),its=c.its,all=c.all,s=S();
   $('lSend').setAttribute('aria-disabled',String(!!lMiss));
   $('cPhoneL').textContent=T('Tu teléfono *','Your phone *');
   $('cNameL').textContent=T('Tu nombre completo *','Your full name *');$('cNoteL').textContent=T('Algo que quieras decirnos (opcional)','Anything you want to tell us (optional)');
-  const cr=ccp?cpCheck(ccp,c.sub):null,cd=cr&&!cr.err&&cr.d>0?cr.d:0,subD=Math.round((c.sub-cd)*100)/100;
+  const cr=ccp?cpCheck(ccp,c.sub,{units:its.reduce((t,p)=>t+qOf(p),0),pick:cdel==='pick'}):null,cd=cr&&!cr.err&&cr.d>0?cr.d:0,subD=Math.round((c.sub-cd)*100)/100;
   {const has=CPS().length>0,box=$('cCpBox');box.hidden=!has;if(has){$('cCpL').textContent=T('¿Tienes un cupón?','Do you have a coupon?');$('cCpB').textContent=T('Aplicar','Apply');{const a=$('cCpAll'),n=VIG().length;a.hidden=!n;a.textContent=T('Ver cupones disponibles','See available coupons')}if(document.activeElement!==$('cCp'))$('cCp').value=ccp;const m=$('cCpM');m.hidden=!ccp;if(ccp&&cr){if(cr.err){m.textContent=cr.err;m.style.color='#b00020'}else{m.textContent=T(`Cupón ${ccp} aplicado: -${money(cd)}`,`Coupon ${ccp} applied: -${money(cd)}`)+(cr.c.u?T(` · Válido hasta el ${fmtD(cr.c.u)}`,` · Valid until ${fmtD(cr.c.u)}`):'');m.style.color=''}}}}
   const showShip=sh&&c.est!=null,showLoc=lc&&c.fee!=null,tot0=subD+(showShip?c.est:0)+(showLoc?c.fee:0);
   const TX=TAXC();let tx=null;
@@ -756,7 +758,7 @@ function cpDraw(){const b=$('cpPill'),L=loaded&&S().couponPill!==false?VIG():[],
   b.setAttribute('aria-label',T('Ver cupones disponibles','See available coupons'))}
 function cpUse(code){ccp=cpN(code);try{sessionStorage.setItem('vitrina-cp',ccp)}catch{}hide('dlgCp');drawList();toast(T(`Cupón ${code} listo en tu carrito.`,`Coupon ${code} ready in your cart.`))}
 function cpOpen(){const L=VIG();if(!L.length)return;$('cpHT').textContent=T('Tus cupones','Your coupons');$('cpHS').textContent=T('Elige el que quieras usar. Un cupón por pedido.','Pick the one you want to use. One coupon per order.');
-  $('cpItems').innerHTML=L.map(c=>`<div class="offer" style="gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:20px;letter-spacing:.04em">${esc(c.c)}</b><b style="color:var(--acc)">${esc(T(cpV(c)+' de descuento',cpV(c)+' off'))}</b></div><p class="sm" style="color:var(--mut)">${esc([c.m>0?T('Compra mínima '+money(c.m),'Minimum purchase '+money(c.m)):T('Sin compra mínima','No minimum purchase'),c.u?T('Válido hasta el '+fmtD(c.u),'Valid until '+fmtD(c.u)):T('Sin fecha límite','No end date'),c.o?T('Un solo uso','Single use'):''].filter(Boolean).join(' · '))}</p><button type="button" class="btn buy" data-cpu="${esc(c.c)}">${esc(ccp===c.c?T('Cupón en tu carrito ✓','Coupon in your cart ✓'):T('Usar este cupón','Use this coupon'))}</button></div>`).join('');show('dlgCp')}
+  $('cpItems').innerHTML=L.map(c=>`<div class="offer" style="gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:20px;letter-spacing:.04em">${esc(c.c)}</b><b style="color:var(--acc)">${esc(T(cpV(c)+' de descuento',cpV(c)+' off'))}</b></div><p class="sm" style="color:var(--mut)">${esc([c.m>0?T('Compra mínima '+money(c.m),'Minimum purchase '+money(c.m)):T('Sin compra mínima','No minimum purchase'),c.u?T('Válido hasta el '+fmtD(c.u),'Valid until '+fmtD(c.u)):T('Sin fecha límite','No end date'),c.k==='qty2'?T('Al llevar 2 o más productos','When you take 2 or more items'):c.k==='pick'?T('Al recoger tu pedido','When you pick up your order'):'',c.a>0?T('Descuento máximo '+money(c.a),'Max discount '+money(c.a)):'',c.o?T('Un solo uso','Single use'):c.e?T('Una vez por persona','Once per person'):''].filter(Boolean).join(' · '))}</p><button type="button" class="btn buy" data-cpu="${esc(c.c)}">${esc(ccp===c.c?T('Cupón en tu carrito ✓','Coupon in your cart ✓'):T('Usar este cupón','Use this coupon'))}</button></div>`).join('');show('dlgCp')}
 function srchOpen(on){const h=$('hsb');h.hidden=!on;if(on){$('hq').value=q;$('hq').focus()}else if(q){q='';$('hq').value='';$('q').value='';render()}}
 function cutText(){const c=S().cutoff;if(c&&c.on===false)return '';
   return T('Despachamos en 1 a 2 días hábiles después de confirmar tu pago, y te avisamos cuando salga, con un link para seguirlo. Fines de semana y feriados no cuentan.','We ship within 1 to 2 business days after your payment is confirmed, and we let you know when it goes out, with a link to track it. Weekends and holidays don\'t count.')}
